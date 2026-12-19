@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">SJTU 夜间 DNS</string>
+    <string name="subtitle">00:00–08:00 自动启用系统私人 DNS，其余时间自动恢复</string>
+    <string name="auto_switch_label">启用夜间自动切换</string>
+    <string name="btn_enable_now">立即开启夜间 DNS</string>
+    <string name="btn_restore_now">立即恢复原有设置</string>
+    <string name="btn_sync_now">按当前时间同步</string>
+    <string name="btn_save_host">保存主机名</string>
+    <string name="btn_copy_adb">复制 ADB 授权命令</string>
+    <string name="btn_grant_exact_alarm">前往开启精确闹钟权限</string>
+</resources>

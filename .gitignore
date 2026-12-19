@@ -1,0 +1,17 @@
+# Windows runtime state & logs
+windows/state.json
+windows/*.log
+
+# Android build artifacts
+android/.gradle/
+android/.idea/
+android/local.properties
+android/**/build/
+android/*.iml
+android/**/*.iml
+*.keystore
+*.jks
+
+# OS files
+.DS_Store
+Thumbs.db

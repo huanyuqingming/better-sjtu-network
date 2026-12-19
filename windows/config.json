@@ -1,0 +1,17 @@
+{
+  "startTime": "00:00",
+  "endTime": "08:00",
+  "ipv4Dns": [
+    "223.5.5.5",
+    "223.6.6.6"
+  ],
+  "ipv6Mode": "doh",
+  "ipv6Dns": [
+    "2400:3200::1",
+    "2400:3200:baba::1"
+  ],
+  "enableDoh": true,
+  "dohTemplate": "https://dns.alidns.com/dns-query",
+  "allowUdpFallback": false,
+  "adapters": []
+}
