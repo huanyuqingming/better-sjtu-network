@@ -8,4 +8,5 @@
     <string name="btn_save_host">保存主机名</string>
     <string name="btn_copy_adb">复制 ADB 授权命令</string>
     <string name="btn_grant_exact_alarm">前往开启精确闹钟权限</string>
+    <string name="btn_battery_optimization">前往关闭省电限制</string>
 </resources>

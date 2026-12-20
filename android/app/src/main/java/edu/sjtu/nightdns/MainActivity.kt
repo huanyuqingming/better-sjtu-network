@@ -9,6 +9,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
@@ -26,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var layoutPermissionWarning: LinearLayout
     private lateinit var tvAdbCmd: TextView
     private lateinit var layoutExactAlarmWarning: LinearLayout
+    private lateinit var layoutBatteryWarning: LinearLayout
     private lateinit var switchAuto: Switch
     private lateinit var btnStartTime: Button
     private lateinit var btnEndTime: Button
@@ -41,6 +43,7 @@ class MainActivity : Activity() {
         layoutPermissionWarning = findViewById(R.id.layoutPermissionWarning)
         tvAdbCmd = findViewById(R.id.tvAdbCmd)
         layoutExactAlarmWarning = findViewById(R.id.layoutExactAlarmWarning)
+        layoutBatteryWarning = findViewById(R.id.layoutBatteryWarning)
         switchAuto = findViewById(R.id.switchAuto)
         btnStartTime = findViewById(R.id.btnStartTime)
         btnEndTime = findViewById(R.id.btnEndTime)
@@ -65,6 +68,17 @@ class MainActivity : Activity() {
             }
         }
 
+        findViewById<Button>(R.id.btnBatteryOptimization).setOnClickListener {
+            runCatching {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }.onFailure {
+                val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(details)
+            }
+        }
+
         switchAuto.setOnCheckedChangeListener { _, isChecked ->
             if (updatingSwitch) return@setOnCheckedChangeListener
             if (isChecked && !PrivateDnsManager.hasPermission(this)) {
@@ -79,10 +93,12 @@ class MainActivity : Activity() {
             Prefs.setAutoEnabled(this, isChecked)
             if (isChecked) {
                 val res = PrivateDnsManager.syncForCurrentTime(this)
+                VpnMonitor.reconcileNightMonitors(this)
                 ScheduleManager.scheduleNext(this)
                 toast(res.getOrElse { it.message ?: "同步失败" })
             } else {
                 ScheduleManager.cancel(this)
+                VpnMonitor.disarmAll(this)
                 val res = PrivateDnsManager.restoreOriginal(this)
                 toast("已关闭自动切换；${res.getOrElse { it.message ?: "" }}")
             }
@@ -142,6 +158,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnSyncNow).setOnClickListener {
             val res = PrivateDnsManager.syncForCurrentTime(this)
             if (Prefs.isAutoEnabled(this)) {
+                VpnMonitor.reconcileNightMonitors(this)
                 ScheduleManager.scheduleNext(this)
             }
             toast(res.getOrElse { it.message ?: "操作失败" })
@@ -151,6 +168,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (Prefs.isAutoEnabled(this) && PrivateDnsManager.hasPermission(this)) {
+            VpnMonitor.reconcileNightMonitors(this)
+        }
         refreshUi()
     }
 
@@ -177,6 +197,7 @@ class MainActivity : Activity() {
     private fun resyncIfAutoEnabled() {
         if (Prefs.isAutoEnabled(this) && PrivateDnsManager.hasPermission(this)) {
             PrivateDnsManager.syncForCurrentTime(this)
+            VpnMonitor.reconcileNightMonitors(this)
             ScheduleManager.scheduleNext(this)
         }
     }
@@ -191,6 +212,9 @@ class MainActivity : Activity() {
         layoutPermissionWarning.visibility = if (hasPerm) View.GONE else View.VISIBLE
         layoutExactAlarmWarning.visibility =
             if (!ScheduleManager.canScheduleExactAlarms(this)) View.VISIBLE else View.GONE
+        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val ignoringBattery = pm?.isIgnoringBatteryOptimizations(packageName) == true
+        layoutBatteryWarning.visibility = if (ignoringBattery) View.GONE else View.VISIBLE
 
         updatingSwitch = true
         switchAuto.isChecked = autoEnabled

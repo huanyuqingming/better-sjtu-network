@@ -110,6 +110,31 @@
                 android:text="@string/btn_grant_exact_alarm" />
         </LinearLayout>
 
+        <!-- 电池优化提示（未忽略电池优化时显示） -->
+        <LinearLayout
+            android:id="@+id/layoutBatteryWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#221976D2"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="建议将本应用设为「电池无限制」，以确保 00:00/08:00 准点唤醒以及夜间开关 FlClash/VPN 时全自动秒切。"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnBatteryOptimization"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/btn_battery_optimization" />
+        </LinearLayout>
+
         <!-- 自动定时总开关 -->
         <Switch
             android:id="@+id/switchAuto"
@@ -253,7 +278,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:alpha="0.65"
-            android:text="说明：本工具无常驻后台进程，仅通过系统 AlarmManager 在设定时间唤醒并切换原生私人 DNS（同时覆盖 IPv4/IPv6，不占用 VPN 通道）。"
+            android:text="说明：白天与夜间未开 VPN 时零后台进程；夜间开启 FlClash 等 VPN 时自动切回原 DNS 并短暂监听，VPN 关闭后自动切回夜间 DNS 并立即退出。"
             android:textSize="12sp" />
 
     </LinearLayout>
