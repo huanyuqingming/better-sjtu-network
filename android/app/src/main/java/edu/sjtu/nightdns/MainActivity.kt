@@ -213,11 +213,15 @@ class MainActivity : Activity() {
         val permText = if (hasPerm) "已授权" else "未授权（需先执行下方 ADB 命令）"
         val windowText = if (inNight) "夜间时段 ($startStr - $endStr)" else "常规时段"
         val appliedText = if (nightApplied) "已接管（已备份原有设置）" else "未接管（保持原有设置）"
+        val vpnActive = PrivateDnsManager.isVpnActive(this)
 
         tvStatus.text = buildString {
             appendLine("权限状态: $permText")
             appendLine("当前时段: $windowText")
             appendLine("当前系统私人 DNS: ${PrivateDnsManager.modeLabel(curDns.mode, curDns.specifier)}")
+            if (vpnActive) {
+                appendLine("VPN 状态: 运行中（夜间自动跳过严格私人 DNS）")
+            }
             appendLine("工具状态: $appliedText")
             append(nextLine)
         }
